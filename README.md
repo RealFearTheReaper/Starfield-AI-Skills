@@ -20,19 +20,19 @@ Public, reusable Agent Skills for Starfield Creation Engine 2 modding. Give your
 Install with the Skills CLI:
 
 ```bash
-npx skills add kalgsto/Starfield-AI-Skills
+npx skills add RealFearTheReaper/Starfield-AI-Skills
 ```
 
 Or copy all skills directly into `~/.gemini/skills` with PowerShell 7:
 
 ```powershell
-git clone --depth 1 https://github.com/kalgsto/Starfield-AI-Skills.git "$env:TEMP\Starfield-AI-Skills"
+git clone --depth 1 https://github.com/RealFearTheReaper/Starfield-AI-Skills.git "$env:TEMP\Starfield-AI-Skills"
 Get-ChildItem -LiteralPath "$env:TEMP\Starfield-AI-Skills\skills" -Directory | Copy-Item -Destination "$env:USERPROFILE\.gemini\skills" -Recurse -Force
 ```
 
-You can also download the [latest release ZIP](https://github.com/kalgsto/Starfield-AI-Skills/releases/latest) and upload any skill folder under `skills/` in Gemini's **Skills Manager**.
+You can also download the [latest release ZIP](https://github.com/RealFearTheReaper/Starfield-AI-Skills/releases/latest) and upload any skill folder under `skills/` in Gemini's **Skills Manager**.
 
-For general-purpose AI, developer workflow, and UI/UX skills, see [kalgsto/Shared_AI_Skills](https://github.com/kalgsto/Shared_AI_Skills).
+For general-purpose AI, developer workflow, and UI/UX skills, see [RealFearTheReaper/Shared_AI_Skills](https://github.com/RealFearTheReaper/Shared_AI_Skills).
 
 ## License
 
