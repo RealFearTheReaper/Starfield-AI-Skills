@@ -42,10 +42,11 @@ Keep Starfield Papyrus scripts free of Skyrim/Fallout 4 API hallucinations, safe
 ## 4. Pre-Release Packaging Gate & Update Triage
 
 - Ship **one plugin per release archive**. Exclude loose `.psc` source files from standard player release zips unless intentionally shipping an optional source package.
-- **Bethesda Creations requirements:** Upload `.esm` (never `.esp`), verify `papyrus_check` with `creations: true` (if available), and run `sf-mod-check release --creations` (if `sf-mod-check` is installed).
+- **Bethesda Creations requirements:** Upload `.esm` (never `.esp`), verify `papyrus_check` with `creations: true` (if available), and run `sf-mod-check release <zip> --profile creations` (if `sf-mod-check` is installed).
+- **Pre-Ship Plugin & BA2 Hygiene Gate (`starfield-xedit-reference` Standard):** Confirm `.esm` format, right-sized scale flag (`FE`/`FD`/Full), non-blank `TES4.CNAM` + `TES4.SNAM` (`vX.Y.Z - <Description>`), clean/sorted transitive masters, `0` unintentional ITMs/UDRs, `0` `xSF1Edit` `Check for Errors`, valid `<Plugin> - Main/Textures[_xbox|_ps].ba2` naming (zero empty BA2s), and a clean `sf-mod-check release <zip> --profile creations` pass.
 - **Pre-handoff checks:** Verify README, credits/permissions, and clean test-session logs before handing off the archive for upload.
 - **Optional CLI tooling (if installed):**
-  - `sf-mod-check`: Run `release --creations` on pre-upload zips, `diff` on mod version updates, and `triage` on third-party downloads (read-only).
+  - `sf-mod-check`: Run `release <zip> --profile creations` on pre-upload zips, `diff` on mod version updates, and `triage` on third-party downloads (read-only).
   - `sf-patch-day`: Run `dlls` after Starfield game updates to check SFSE plugin/Address Library readiness, `drift` to detect whether a game patch altered records, quest stages, or functions used by your mods, and `creations` to diff `ContentCatalog.txt`.
 
 ## Optional Companion Rule

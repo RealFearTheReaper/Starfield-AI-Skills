@@ -21,6 +21,7 @@ description: "Apply whenever authoring, editing, or reviewing Starfield Papyrus 
 
 ## 4. Pre-Release Packaging Gate & Update Triage
 - Ship one plugin per release archive; exclude loose `.psc` source files unless intentionally shipping an optional source package.
-- Bethesda Creations uploads must use `.esm` (never `.esp`), pass `papyrus_check` with `creations: true` (if available), and pass `sf-mod-check release --creations` (if `sf-mod-check` is installed).
+- Bethesda Creations uploads must use `.esm` (never `.esp`), pass `papyrus_check` with `creations: true` (if available), and pass `sf-mod-check release <zip> --profile creations` (if `sf-mod-check` is installed).
+- **Pre-Ship Plugin & BA2 Hygiene Gate (`starfield-xedit-reference` Standard):** Confirm `.esm` format, right-sized scale flag (`FE`/`FD`/Full), non-blank `TES4.CNAM` + `TES4.SNAM` (`vX.Y.Z - <Description>`), clean/sorted transitive masters, `0` unintentional ITMs/UDRs, `0` `xSF1Edit` `Check for Errors`, valid `<Plugin> - Main/Textures[_xbox|_ps].ba2` naming (zero empty BA2s), and a clean `sf-mod-check release <zip> --profile creations` pass.
 - Verify README, credits/permissions, and clean test-session logs before handing off for upload.
-- When installed, use `sf-mod-check` (`release --creations`, `diff`, `triage`) and `sf-patch-day` (`dlls`, `drift`, `creations`) for pre-release checks and post-update triage.
+- When installed, use `sf-mod-check` (`release <zip> --profile creations`, `diff`, `triage`) and `sf-patch-day` (`dlls`, `drift`, `creations`) for pre-release checks and post-update triage.

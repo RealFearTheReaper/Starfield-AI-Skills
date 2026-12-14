@@ -21,10 +21,11 @@ Authoritative reference for current SF1Edit / xEdit (**v4.1.5s**) capabilities, 
 ## Source Hierarchy and Verification
 
 1. **Primary Ground Truth:** Treat live Starfield and mod executables/plugins (`Starfield.exe`, `CreationKit.exe`, `.esm`, `.ba2`, `.pex`) as primary ground truth whenever game or Creation Kit updates outpace xEdit definitions or wiki documentation. Verify record layouts directly against actual game/mod data before claiming an upstream discrepancy.
-2. **Upstream Source vs. Releases Distinction:** Official GitHub *Releases* (`github.com/TES5Edit/TES5Edit/releases`) stopped prebuilt uploads at `4.1.5f` (April 2024); prebuilt x64 releases (`4.1.5g` through `4.1.5s`) ship via `#xedit-builds` on the official xEdit Discord, while Delphi source commits live on `github.com/TES5Edit/TES5Edit` (`dev-4.1.6` default branch, building on Delphi 13; script host units live under `xEdit/` rather than `Core/`).
-3. **Bundled Changelogs:** Consult `references/xedit_415s_whatsnew.md` (`4.1.5s`), `references/xedit_415r_whatsnew.md` (`4.1.5r` + Hotfix 1 & 2), and `references/xedit_415q_whatsnew.md` (cumulative `4.0`-`4.1.5q` history).
-4. **Creation Kit Wiki Master-Ceiling Precedence:** Always rank live `.exe`/`.esm` inspection and `xEdit 4.1.5s` above the Official Creation Kit Wiki (`starfield.creationkit.bethesda.net`). Never copy the wiki's rounded master ceilings (`~250` Full, `255` Medium / `65,536` forms, `4,096` Small / `4,096` forms) into validators or patchers; enforce exact engine/`xEdit` ceilings (`253` total Full slots `0x00`-`0xFC` = `Starfield.esm` + `252` additional Full masters, `254` Medium `0x800..0xFFFF`, `4,095` Small `0x800..0xFFF`).
-5. **Epistemic Tagging:** Mark any record layout or engine claim that cannot be proved from live plugin data, audited source diffs, or verified changelogs as `UNVERIFIED`.
+2. **Curated Reference Notebooks (Mandatory Before Web Search or `UNVERIFIED`):** Check available Starfield reference notebooks (expanding deferred notebook tools or querying a connected Notebook MCP) before falling back to generic web search or tagging claims `UNVERIFIED`.
+3. **Upstream Source vs. Releases Distinction:** Official GitHub *Releases* (`github.com/TES5Edit/TES5Edit/releases`) stopped prebuilt uploads at `4.1.5f` (April 2024); prebuilt x64 releases (`4.1.5g` through `4.1.5s`) ship via `#xedit-builds` on the official xEdit Discord, while Delphi source commits live on `github.com/TES5Edit/TES5Edit` (`dev-4.1.6` default branch, building on Delphi 13; script host units live under `xEdit/` rather than `Core/`).
+4. **Bundled Changelogs:** Consult `references/xedit_415s_whatsnew.md` (`4.1.5s`), `references/xedit_415r_whatsnew.md` (`4.1.5r` + Hotfix 1 & 2), and `references/xedit_415q_whatsnew.md` (cumulative `4.0`-`4.1.5q` history).
+5. **Creation Kit Wiki Master-Ceiling Precedence:** Always rank live `.exe`/`.esm` inspection and `xEdit 4.1.5s` above the Official Creation Kit Wiki (`starfield.creationkit.bethesda.net`). Never copy the wiki's rounded master ceilings (`~250` Full, `255` Medium / `65,536` forms, `4,096` Small / `4,096` forms) into validators or patchers; enforce exact engine/`xEdit` ceilings (`253` total Full slots `0x00`-`0xFC` = `Starfield.esm` + `252` additional Full masters, `254` Medium `0x800..0xFFFF`, `4,095` Small `0x800..0xFFF`).
+6. **Epistemic Tagging:** Mark any record layout or engine claim that cannot be proved from curated reference notebooks, live plugin data, audited source diffs, or verified changelogs as `UNVERIFIED`.
 
 ## Key Starfield (`SF1`) Record, Definition & Master Rules (Through `v4.1.5s`)
 
@@ -120,6 +121,29 @@ Authoritative reference for current SF1Edit / xEdit (**v4.1.5s**) capabilities, 
   - Bethesda mip-area texture chunking implemented; **both Xbox (`btXBox`) and PlayStation (`btPS`, GNF textures) force `MaxChunkCount := 1`**.
   - Does not force DDS recompression (warns instead unless using an engine fixes mod); refuses texture arrays, volume textures, and 1D textures when packing `.ba2`; refuses malformed archives and truncated LZ4 frames; leaves zero partial files on failed write/unpack; `BSArchPro.exe` ignores and no longer writes trailing zero bytes in `assets.json` (`be6d2b4f`).
 
+## Starfield Plugin & BA2 Hygiene Standard
+
+Canonical hygiene baseline for all Starfield `.esm` plugins, automated patch generators, and `.ba2` release archives:
+
+- **`TES4` File Header Metadata (Never Blank):**
+  - **`CNAM` (Author):** Always auto-populate in any script or tool that creates a Starfield plugin. Use the author's handle, preferring their **Bethesda Creations handle** over NexusMods if they differ. Never leave blank, `"DEFAULT"`, or set to a real name. Pull from a local profile override (`my-modding-profile`) when present, or expose a top-of-script constant / empty-initialized `InputQuery` prompt in public and team scripts.
+  - **`SNAM` (Description):** Always auto-populate with a version-prefixed, plain-English description: `v<X.Y.Z> - <Brief plain-English description>` (auto-stamped by script builds, pure 7-bit ASCII, `<= 200` chars, no markdown or emojis). For compatibility patches, explicitly name what the plugin patches (for example, `v1.0.0 - DarkStar compatibility patch for <Mod Name>.`).
+  - *Pascal `TES4` mutation verification (`UNVERIFIED` on `4.1.5s/t`):* Verify `SetElementEditValues(hdr, 'CNAM', ...)` and `Add(hdr, 'SNAM', True)` + `SetEditValue(...)` against commit `6de5c91` `TES4` header protection on live `xSF1Edit.exe` before finalizing any automated header-writing snippet.
+- **Plugin Format & Scale Discipline:**
+  - `.esm` only (never `.esp`).
+  - Default to Small Master (`FE`, `0x0100`, `<= 2,048` new forms `0x800..0xFFF`), escalating to Medium (`FD`, `0x0400`, `0x800..0xFFFF`) or Full only when required.
+  - Never set `0x0200` (Update/Overlay) on plugins with new records; never toggle `FE`/`FD`/Full flags on already-published plugins; never add `0x0800` Blueprint plugins (`BlueprintShips-*.esm`) as masters.
+- **Master List & Record Cleanliness:**
+  - Run `Clean Masters` (zero unused masters including ghost `BlueprintShips-Starfield.esm`) and `Sort Masters` preserving the full transitive `TES4.MAST` up-chain.
+  - Keep zero unintentional ITMs (document any intentional ITM), zero hard-deleted references (UDRs -> undelete and disable), `0` errors in `xSF1Edit` `Check for Errors`, and a minimal touch footprint (no stray `Test*`/`Copy*` records).
+- **Naming & Collision Hygiene:**
+  - Use clean 7-bit ASCII `.esm` filenames without spaces or special characters; never rename a published `.esm` across updates.
+  - Prefix all newly created EditorIDs (`EDID`) and Papyrus scripts with a short unique mod/author tag (`<Tag>_*`).
+- **BA2 Archive Hygiene (Verified Against CK `1.16.244.0` & `sf-mod-check` `v0.29.0+`):**
+  - Exact `<Plugin> - <Part>.ba2` naming (exact spaces around `-`). Valid auto-loaded `<Part>` values: `Main` (General `-sf1`), `Textures` (DDS `-sf1dds`), optionally numbered `01` to `99` starting at `01` with **no gaps**, and `<Plugin> - Voices_<lang>.ba2` (for example, `MyMod - Voices_en.ba2`). Never mix `.dds` into `Main` or non-`.dds` into `Textures`.
+  - Console Creations twins: `<Plugin> - Main_xbox.ba2` / `<Plugin> - Textures_xbox.ba2` (Xbox) and `<Plugin> - Main_ps.ba2` / `<Plugin> - Textures_ps.ba2` (PlayStation). Console texture archives require dedicated console-packed twins (`MaxChunkCount := 1`); PC-format `.wem`/`.bnk` audio is silent on consoles unless generated from WAV sources via the Creation Kit.
+  - Ship zero empty/dummy `.ba2` files for pure-ESM mods/patches; pack `Strings\` inside `<Plugin> - Main.ba2`; root all internal paths relative to `Data\` (never leading `Data\`); keep strings and audio (except `.fuz`) uncompressed; keep Creations packages `<= 2 GB` with zero `.ini`/`.dll`/`.exe`/`.asi`/`SFSE` files; validate with `sf-mod-check release <zip> --profile creations`.
+
 ## Invariants (Do Not Break)
 
 - **Executable Naming:** Use shipped `4.1.5s` 64-bit executable names (`xSFEdit.exe`, `BSArch.exe`, `BSArchPro.exe`) without legacy `*64.exe` suffixes.
@@ -128,3 +152,4 @@ Authoritative reference for current SF1Edit / xEdit (**v4.1.5s**) capabilities, 
 - **Hardened `JvInterpreter` Pascal Safety:** Always nest `Assigned(...)` guards (no short-circuiting), ban expression casts (`Cardinal(x)`, `TObject(x)`, `Integer(x)`), `Format()`, `BoolToStr`, and `FileFormIDtoLoadOrderFormID`, wrap `FE`/`FD` FormIDs via `StrToInt64Def` to signed 32-bit, resolve 8-child `OMOD` properties by name + FourCC integer `SetNativeValue`, descend `PERK` containers to scalar leaves (`ElementCount = 0`), verify `Equals(GetFile(ov), gTargetFile)` on overrides, add `GetFile(MasterOrSelf(lnk))` + transitive masters before `ElementAssign`, deduplicate by `GetLoadOrderFormID` and prune `[0] NULL` *after* appending, validate target signatures, and guard protected load-order winners.
 - **BSArch CLI Syntax:** Always place `-list` after the archive path (`BSArch.exe "<archive.ba2>" -list`).
 - **Custom `.pas` Hygiene, Empty `InputQuery` & Small Master `.esm` Creation:** Prefix custom `.pas` filenames and `unit` identifiers with `_`, include a top-of-file `Version: X.Y.Z (YYYY-MM-DD)` header, write pure 7-bit ASCII + CRLF only, always pass an empty string to `InputQuery` (JvInterpreter misreads a pre-filled var string as UTF-16LE), and never call zero-arg `AddNewFile` (use `AddNewFileName(outFileName, True)` + `SetIsESM(targetFile, True)`).
+- **Plugin & BA2 Hygiene Standard:** Always populate non-blank `TES4.CNAM` (Bethesda Creations handle preferred) and `TES4.SNAM` (`v<X.Y.Z> - <Brief plain-English description>`, pure 7-bit ASCII `<= 200` chars), clean and sort transitive masters with `0` `Check for Errors` issues, and enforce exact `<Plugin> - Main/Textures[_xbox|_ps].ba2` naming with zero empty BA2s.
