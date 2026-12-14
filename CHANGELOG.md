@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## [v1.2.1] - 2026-12-14
+
+### Added
+- `skills/starfield-xedit-reference`: Added `references/xedit_415t_whatsnew.md` covering xEdit `4.1.5t` (Release `2026-12-13`, Build `2026-12-11`, commit `063dd752`) Starfield fixes, general improvements, and breaking `JvInterpreter` changes.
+
+### Changed
+- `skills/starfield-xedit-reference`: Bumped baseline to xEdit / SF1Edit `v4.1.5t` (71 `VMAD` signatures with `PGRE`, `PERK` `ATAV` persistence, Reflection string tables, `XEKD` kept deletions, `4.1.5t` `JvInterpreter` breaking changes) and upgraded `TES4.CNAM`/`SNAM` Pascal mutation from `UNVERIFIED` to verified `[PASS]` on `SF1Edit 4.1.5t x64`.
+- `skills/sf1edit-pascal-scripting`: Bumped baseline to `4.1.5t`, documented `4.1.5t` Pascal breaking changes (`DefType` shift, unsigned `$80000000`-`$FFFFFFFF` hex literals, strict whole-variable `var` params, `RemoveNode` / `Compare To` guards), and upgraded `TES4.CNAM`/`SNAM` Pascal mutation to verified `[PASS]`.
+
 ## [v1.2.0] - 2026-12-14
 
 ### Added

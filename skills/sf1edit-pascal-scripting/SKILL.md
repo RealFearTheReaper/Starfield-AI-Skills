@@ -1,7 +1,7 @@
 ---
 name: sf1edit-pascal-scripting
 description: >-
-  Author, audit, debug, and deploy xSF1Edit 4.1.5s Pascal (.pas) automation
+  Author, audit, debug, and deploy xSF1Edit 4.1.5t Pascal (.pas) automation
   scripts and isolated PowerShell 7 (pwsh) staging launchers for Starfield
   ESM plugins. Use when writing or fixing xEdit scripts, handling Starfield
   1.16.x subrecords (OMOD, GMST, INNR, COBJ, APPR, KWDA, PERK, QUST VMAD),
@@ -9,28 +9,28 @@ description: >-
   xEdit .sf1viewsettings, or staging isolated Starfield Data views.
 ---
 
-# SF1Edit 4.1.5s Pascal Scripting & Isolated Staging
+# SF1Edit 4.1.5t Pascal Scripting & Isolated Staging
 
 Write and audit JvInterpreter-safe xEdit Pascal (`.pas`) automation scripts and isolated PowerShell 7 staging launchers for Starfield Creation Engine 2 plugins without corrupting FormIDs, leaking masters, or clobbering user UI settings.
 
 ## Workstation Layout Conventions
 
-- **Executable:** `<xEditDir>\xSF1Edit.exe` (xEdit `4.1.5s` x64, renamed from archive `xSFEdit.exe` so Starfield mode auto-loads without a game-selection popup; avoid legacy `SF1Edit64.exe` / `xSF1Edit64.exe` from older releases).
+- **Executable:** `<xEditDir>\xSF1Edit.exe` (xEdit `4.1.5t` x64, renamed from archive `xSFEdit.exe` so Starfield mode auto-loads without a game-selection popup; avoid legacy `SF1Edit64.exe` / `xSF1Edit64.exe` from older releases).
 - **Edit Scripts:** `<xEditDir>\Edit Scripts\` (ground-truth reference for valid `xEditAPI` functions in your installed build).
 - **Append-Only Log:** `<xEditDir>\SF1Edit_log.txt` (note: `-l:` sets language, not log file path).
 - **User UI Settings:** `%LOCALAPPDATA%\Starfield\Plugins.sf1viewsettings`
 - **Live Starfield Data (Read-Only Source):** `<StarfieldDataDir>` (for example, `<SteamLibrary>\steamapps\common\Starfield\Data\`).
 
-## 1. JvInterpreter Dialect Reference (4.1.5s)
+## 1. JvInterpreter Dialect Reference (4.1.5t)
 
 JvInterpreter parses Pascal with untyped `Variant` expressions. Standard Delphi constructs frequently fail at runtime with `[EJvInterpreterError] Undeclared Identifier`:
 
-| Avoid (Runtime Crash / Bug) | Use Instead (Verified in 4.1.5s) |
+| Avoid (Runtime Crash / Bug) | Use Instead (Verified in 4.1.5t) |
 | :--- | :--- |
 | `if Assigned(x) and Foo(x)` | `if Assigned(x) then if Foo(x) then ...` (`JvInterpreter` evaluates **both** sides of `and`/`or` without short-circuiting) |
 | `StrToInt('$FE000800')` | `v := StrToInt64Def('$' + hex, 0); if v > 2147483647 then v := v - 4294967296;` (avoids `#1235` signed 32-bit overflow) |
 | `AddRequiredElementMasters(LinksTo(el), gTargetFile, False)` alone | Also add `GetFile(MasterOrSelf(lnk))` + transitive `MAST` up-chain before `ElementAssign`, assert `Equals(GetFile(ov), gTargetFile)`, and guard any later-loading protected overhaul winners |
-| `Cardinal(x)`, `Integer(x)`, `IInterface(x)`, `TObject(x)` | Pass `x` directly (JvInterpreter coerces Variants); retrieve stored interfaces via `ObjectToElement(sl.Objects[i])` |
+| `Cardinal(x)`, `IInterface(x)`, `TObject(x)`, object/interface `Integer(x)` | Pass `x` directly (JvInterpreter coerces Variants); retrieve stored interfaces via `ObjectToElement(sl.Objects[i])` (`Integer($80000000)` is valid only for `4.1.5t` signed hex-literal conversion) |
 | `sl.AddObject(key, TObject(rec))` | `sl.AddObject(key, rec)` |
 | `Format('0x%.8x %s', [fid, s])` | `'0x' + IntToHex(fid, 8) + ' ' + s` |
 | `array of string` / open-array `[a, b]` | `TStringList` or `TList` (always `.Free` in `Finalize`) |
@@ -41,6 +41,10 @@ JvInterpreter parses Pascal with untyped `Variant` expressions. Standard Delphi 
 | `hi = GetLoadOrder(aFile)` | Detect masked FormID prefix from a sample local record (`$FFFFF000` `FE` / `$FFFF0000` `FD` / `$FF000000` Full) |
 | `ElementByName(perkRec, 'Effects')` / `Signature(effectEl) = 'PRKE'` | `Ranks\Rank\Effects\Effect`; `ElementByPath(eff, 'PRKE\Priority')` + strict-descendant leaf search for `Function Parameters\EPFB` & `EPFD` |
 | `ElementByIndex(prop, 1..5)` on `OMOD DATA\Properties[i]` | Resolve by name/prefix (`FindPropField`) because Starfield properties have 8 children (`Unused` 3B byte arrays at indices `1` and `3`) |
+| Raw `DefType` integer checks for `dtString`+ (`4.1.5t` shift) | Use named `DefType` constants (`dtSubRecordRecursive` inserted before `dtString` shifted raw integers by `+1`) |
+| Uncast `$80000000`–`$FFFFFFFF` hex literals in signed `Integer` / `case` | Wrap in `Integer($80000000)` (`4.1.5t` parses `$80000000`–`$FFFFFFFF` as unsigned `DWord`; `$FFFFFFFF` = `4294967295`, no longer `-1`) |
+| Passing `r.field`, `arr[i]`, `s[i]`, or expressions to `var` params | Pass a whole local variable (`4.1.5t` enforces strict whole-variable `var` parameters) |
+| `RemoveNode` / script writes on `TES4`, read-only, or `Compare To` files | Guard against non-editable targets (`4.1.5t` `RemoveNode` refuses `TES4`/read-only/unremovable nodes; scripts cannot write `Compare To` files) |
 
 Always guard `Process(e)` against `TES4` and `PLYR`:
 
@@ -317,10 +321,10 @@ Before deploying any new or edited `.pas` script:
 3. **Identifier cross-audit:** Extract all called function/procedure identifiers in the new script and confirm every non-local call appears in existing working scripts under `<xEditDir>\Edit Scripts\*.pas`.
 4. **PowerShell AST check:** Verify any launcher script parses with `0` errors via `[System.Management.Automation.Language.Parser]::ParseFile(...)`.
 5. **Dry-run stage check:** Run `-Mode StageOnly` to confirm manifests exist, `.pas` scripts deploy, `.sf1viewsettings` syncs, and BA2 hardlinks succeed.
-6. **Plugin Header Metadata & Clean-Master Hook (`starfield-xedit-reference` Standard):** Every script creating a new plugin via `AddNewFileName(outFileName, True)` + `SetIsESM(targetFile, True)` MUST also auto-populate `TES4.CNAM` (author handle, preferring Bethesda Creations handle; pulled from `my-modding-profile` when present or a top-of-script constant / empty-initialized `InputQuery`) and `TES4.SNAM` (`v<X.Y.Z> - <Brief plain-English description>`, auto-stamped from script version, pure 7-bit ASCII, `<= 200` chars), and remind or run `CleanMasters` + `SortMasters` and `Check for Errors` (`0` errors) before release. *Note (`UNVERIFIED` on `xSF1Edit.exe 4.1.5s/t`):* verify exact `CNAM`/`SNAM` Pascal calls against commit `6de5c91` `TES4` header protection on live `xSF1Edit.exe` and remove this `UNVERIFIED` note once confirmed.
+6. **Plugin Header Metadata & Clean-Master Hook (`starfield-xedit-reference` Standard):** Every script creating a new plugin via `AddNewFileName(outFileName, True)` + `SetIsESM(targetFile, True)` MUST also auto-populate `TES4.CNAM` (author handle, preferring Bethesda Creations handle; pulled from `my-modding-profile` when present or a top-of-script constant / empty-initialized `InputQuery`) and `TES4.SNAM` (`v<X.Y.Z> - <Brief plain-English description>`, auto-stamped from script version, pure 7-bit ASCII, `<= 200` chars), and remind or run `CleanMasters` + `SortMasters` and `Check for Errors` (`0` errors) before release. Verified `[PASS]` on `SF1Edit 4.1.5t x64` (2026-12-14): `hdr := ElementBySignature(aFile, 'TES4')` (or `ElementByIndex(aFile, 0)`) with `SetElementEditValues(hdr, 'CNAM', ...)` and `SetElementEditValues(hdr, 'SNAM', ...)` (or `Add(hdr, 'SNAM', True)` + `SetEditValue(...)` when `SNAM` is absent) cleanly writes Author and Description subrecords in `TES4` without error.
 
 ## Invariants (Do Not Break)
 
-- **Native 64-bit Executable:** Target `<xEditDir>\xSF1Edit.exe` (xEdit `4.1.5s+`) and never invoke legacy `SF1Edit64.exe` / `xSF1Edit64.exe` or spawn interactive GUI windows from headless agent shells.
-- **Hardened JvInterpreter Safety:** Nest `Assigned(...)` checks (zero `and`/`or` short-circuiting), ban expression typecasts (`Cardinal(x)`, `TObject(x)`, `Integer(x)`), `Format()`, `BoolToStr`, and `FileFormIDtoLoadOrderFormID`, wrap `$FE`/`$FD` hex via `StrToInt64Def` to signed 32-bit, verify `Equals(GetFile(ov), gTargetFile)`, add `GetFile(MasterOrSelf(lnk))` + transitive masters before `ElementAssign`, prune `NULL` slots backwards *after* appending + sync `KSIZ`, and never overwrite later-loading protected overhaul winners.
+- **Native 64-bit Executable:** Target `<xEditDir>\xSF1Edit.exe` (xEdit `4.1.5t+`) and never invoke legacy `SF1Edit64.exe` / `xSF1Edit64.exe` or spawn interactive GUI windows from headless agent shells.
+- **Hardened JvInterpreter Safety (`4.1.5t`):** Nest `Assigned(...)` checks (zero `and`/`or` short-circuiting), ban expression typecasts (`Cardinal(x)`, `TObject(x)`, `IInterface(x)`, `Pointer(x)`, and object/interface `Integer(x)`), `Format()`, `BoolToStr`, and `FileFormIDtoLoadOrderFormID`, use named `DefType` constants, wrap `$80000000`–`$FFFFFFFF` hex literals in `Integer(...)` when signed `Integer` is needed (or `StrToInt64Def` to signed 32-bit for strings), pass only whole variables to `var` parameters, respect `RemoveNode` / `Compare To` write guards, verify `Equals(GetFile(ov), gTargetFile)`, add `GetFile(MasterOrSelf(lnk))` + transitive masters before `ElementAssign`, prune `NULL` slots backwards *after* appending + sync `KSIZ`, and never overwrite later-loading protected overhaul winners.
 - **New-Plugin `TES4` Header & Master Cleanliness:** Any script creating a plugin via `AddNewFileName(..., True)` + `SetIsESM(..., True)` must auto-populate `TES4.CNAM` + `TES4.SNAM` and enforce `CleanMasters`, `SortMasters`, and `0`-error `Check for Errors` per `starfield-xedit-reference`.

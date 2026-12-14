@@ -11,7 +11,7 @@ Public, reusable Agent Skills for Starfield Creation Engine 2 modding. Give your
 
 | Skill | Focus |
 | :--- | :--- |
-| `skills/starfield-xedit-reference` | Ground-truth xEdit / SF1Edit (up to v4.1.5s) reference, Creation Engine 2 plugin/subrecord/FormID rules, Pascal Edit Script invariants, and BSArch v1.1 x64 packaging. |
+| `skills/starfield-xedit-reference` | Ground-truth xEdit / SF1Edit (up to v4.1.5t) reference, Creation Engine 2 plugin/subrecord/FormID rules, Pascal Edit Script invariants, and BSArch v1.1 x64 packaging. |
 | `skills/sf1edit-pascal-scripting` | Hardened JvInterpreter Pascal (`.pas`) scripting idioms, Starfield 1.16.x subrecord layouts (`OMOD`, `INNR`, `APPR`/`KWDA`, `PERK`, `COBJ`, `QUST VMAD`), zero-master-leakage cloning, and isolated PowerShell 7 staging launchers. |
 | `skills/starfield-papyrus-and-release-discipline` | Starfield Papyrus (`.psc`/`.pex`) API verification, console-safe logging (`Message.Show()` over `DebugOnly`), Bethesda IP commit boundaries, Nexus/Creations pre-release packaging gates, and an optional drop-in rule template (`templates/`). |
 
