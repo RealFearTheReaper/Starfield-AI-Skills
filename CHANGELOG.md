@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## [v1.3.0] - 2026-12-14
+
+### Added
+- `skills/starfield-xedit-reference`: Added `references/sf1edit_pascal_cookbook.md` (copy-pasteable `4.1.5t` Small Master builder skeleton, `CTDA - CTDA` / `dfSorted` `VMAD` / 8-child `OMOD` / `PERK` / `KWDA` subrecord idioms, non-virtual `TListView` dialog builder avoiding `TListBox.Selected[i]` and `TListColumn.DoChange` RVA `0x3aee90` crashes, and isolated PowerShell 7 staging), `scripts/lint_xedit_pascal.py` and `tools/Test-XEditPascalScript.ps1` (cross-platform Python 3 + PowerShell 7 deterministic static pre-flight `.pas` linters), and `templates/sf1edit_scripting_discipline.md`.
+
+### Changed
+- `skills/starfield-xedit-reference`: Unified `sf1edit-pascal-scripting` into `starfield-xedit-reference` as a single self-contained multi-file skill (`SKILL.md`, `references/`, `scripts/`, `templates/`), incorporating `xEdit 4.1.5t` (`s547`, `063dd752`) deep source/executable audit findings (`29` runtime-scriptable `VMAD` hosts, `68` bindable `ScriptPropertyObject` targets including `PGRE`, all `6` Starfield leveled lists including `LVSC` capped at `255`, `JvInterpreter` adapter window `15,860,568..16,296,974`, and safe `TES4.CNAM`/`SNAM` vs. `XEKD` header boundaries).
+- Updated `assets/workflow-dark.svg` and `assets/workflow-light.svg` step cards to `v4.1.5t`.
+
+### Removed
+- Retired standalone `skills/sf1edit-pascal-scripting` directory in favor of the unified `skills/starfield-xedit-reference` package so xEdit definitions and Pascal scripting rules never drift apart.
+
 ## [v1.2.1] - 2026-12-14
 
 ### Added

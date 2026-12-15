@@ -38,7 +38,7 @@
     <rect x="0" y="0" width="259.0" height="4" rx="2" fill="#9a6700"/>
     <text x="16" y="28" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#9a6700">STEP 03 · SCRIPT</text>
     <text x="16" y="51" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" fill="#1f2328">Safe xEdit Pascal</text>
-    <text x="16" y="72" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" fill="#59636e">Prevents SF1Edit v4.1.5s</text>
+    <text x="16" y="72" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" fill="#59636e">Prevents SF1Edit v4.1.5t</text>
     <text x="16" y="90" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" fill="#59636e">JvInterpreter &amp; API traps.</text>
   </g>
   <line x1="878.0" y1="168" x2="895.0" y2="168" stroke="#0969da" stroke-width="2" stroke-linecap="round"/>

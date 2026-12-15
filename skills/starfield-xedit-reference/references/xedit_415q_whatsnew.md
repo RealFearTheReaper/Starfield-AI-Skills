@@ -1687,7 +1687,7 @@ What's new in xEdit 3.2.2?
 * fixed terrain water segments for odd origins
 * Disable dynamic counter fields update when creating a merged patch. With built-in removal of counter fields if zero, it causes assertions while copying list elements to the merged record. It is also not needed since merging code updates all counters itself when merging is done.
 * BSArch v0.5
-* New -share parameter when packing archives to make binary identical files use the same data in archive. Data hashes are calculated using MD5 from TForge library.
+* New -share parameter when packing archives to make byte-identical files use the same data in archive. Data hashes are calculated using MD5 from TForge library.
 What's new in xEdit 3.2.1?
 * [SSE/FO4] Creation Club support (ESL plugins), forced load order for plugins in *.ccc file
 * [TE5/SSE] "Generate as Objects" LODGen option
