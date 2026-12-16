@@ -10,7 +10,7 @@ Validates one or more xEdit .pas files (or an Edit Scripts directory) before dep
      - Zero JvInterpreter expression typecasts (Cardinal(, TObject(, IInterface(, Pointer(, TForm(, etc.;
        Integer( allowed strictly for unsigned 32-bit hex literals Integer($80000000..$FFFFFFFF))
      - Zero Assigned(...) combined with 'and' / 'or' on the same condition (no short-circuiting)
-     - Zero banned tokens: BoolToStr(, FileFormIDtoLoadOrderFormID(, IntToHex64(, #$ hex char literals,
+     - Zero banned tokens: BoolToStr(, FileFormIDtoLoadOrderFormID(, IntToHex64(, direct := GetLoadOrderFormID( assignment, #$ hex char literals,
        << / >> shifts, .Selected[, crHourGlass, crDefault, WorkAreaWidth/Height, DesktopWidth/Height
      - Zero uncast $80000000..$FFFFFFFF hex literals (4.1.5t unsigned LongWord overflow)
      - Zero zero-arg AddNewFile calls (must use AddNewFileName(..., True) + SetIsESM)
@@ -219,6 +219,10 @@ def lint_paths(paths, allow_unprefixed: bool = False, quiet: bool = False) -> in
                 failures.append(f"[{fn}:{ln_num}] Forbidden call 'FileFormIDtoLoadOrderFormID(' (unreliable on FE/FD masters).")
             if re.search(r"(?i)\bIntToHex64\s*\(", ln):
                 failures.append(f"[{fn}:{ln_num}] Forbidden call 'IntToHex64(' (sign-extends negative FE/FD FormIDs; use IntToHex(..., 8)).")
+            if re.search(r"(?i):\s*=\s*GetLoadOrderFormID\s*\(", ln):
+                failures.append(
+                    f"[{fn}:{ln_num}] Direct assignment from 'GetLoadOrderFormID(' overflows signed 32-bit Integer on FE/FD FormIDs; wrap directly in IntToHex(GetLoadOrderFormID(...), 8)."
+                )
             if re.search(r"#\$[0-9A-Fa-f]+", ln):
                 failures.append(f"[{fn}:{ln_num}] Forbidden hex char literal '#$...' (use decimal #9/#10/#13 or Chr()).")
             if re.search(r"<<|>>", ln):

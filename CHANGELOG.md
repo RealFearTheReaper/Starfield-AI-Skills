@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [v1.3.1] - 2026-12-15
+
+### Changed
+- `skills/starfield-xedit-reference`: Disallowed `-z:lz4` on `-sf1` General `.ba2` archives (`BSArch v1.1 x64` writes headerless raw LZ4 in `BTDX v3`, causing `Error reading script header from store`; use `-z:lz4f` or uncompressed `stored`) while keeping `SKILL.md` strictly `< 24,000` bytes.
+- `skills/starfield-xedit-reference/references/sf1edit_pascal_cookbook.md`: Added 3 verified `4.1.5t` rules (inline `IntToHex(GetLoadOrderFormID(rec), 8)` instead of signed `Integer` assignment, `REFL` `wbCopyElementToFile` pre-check guard, and pre-edit `Check(src)` baseline diffing).
+- `skills/starfield-xedit-reference/scripts/lint_xedit_pascal.py` & `tools/Test-XEditPascalScript.ps1`: Added static check flagging `:= GetLoadOrderFormID(` assignments that overflow 32-bit signed `Integer` on `FE`/`FD` FormIDs.
+
 ## [v1.3.0] - 2026-12-14
 
 ### Added
@@ -46,5 +53,5 @@ All notable changes to this project are documented in this file.
 ## [v1.0.0] - 2026-12-06
 
 ### Added
-- Initial dedicated Starfield modding skills repository migrated from `kalgsto/Shared_AI_Skills`.
+- Initial dedicated Starfield modding skills repository migrated from `RealFearTheReaper/Shared_AI_Skills`.
 - `skills/starfield-xedit-reference` (`SKILL.md` and `references/`).

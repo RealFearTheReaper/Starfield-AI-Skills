@@ -12,7 +12,7 @@
          - Zero JvInterpreter expression typecasts (Cardinal(, TObject(, IInterface(, Pointer(, TForm(, etc.;
            Integer( allowed strictly for unsigned 32-bit hex literals Integer($80000000..$FFFFFFFF))
          - Zero Assigned(...) combined with 'and' / 'or' on the same condition (no short-circuiting)
-         - Zero banned tokens: BoolToStr(, FileFormIDtoLoadOrderFormID(, IntToHex64(, #$ hex char literals,
+         - Zero banned tokens: BoolToStr(, FileFormIDtoLoadOrderFormID(, IntToHex64(, direct := GetLoadOrderFormID( assignment, #$ hex char literals,
            << / >> shifts, TListBox / .Selected[, crHourGlass, crDefault, WorkAreaWidth/Height, DesktopWidth/Height
          - Zero uncast $80000000..$FFFFFFFF hex literals (4.1.5t unsigned LongWord overflow)
          - Zero zero-arg AddNewFile calls (must use AddNewFileName(..., True) + SetIsESM)
@@ -291,6 +291,9 @@ foreach ($file in $targetFiles) {
         }
         if ($ln -match '(?i)\bIntToHex64\s*\(') {
             $failures.Add("[${fn}:${lnNum}] Forbidden call 'IntToHex64(' (sign-extends negative signed-32 FE/FD FormIDs to 16 digits; use IntToHex(..., 8)).")
+        }
+        if ($ln -match '(?i):\s*=\s*GetLoadOrderFormID\s*\(') {
+            $failures.Add("[${fn}:${lnNum}] Direct assignment from 'GetLoadOrderFormID(' overflows signed 32-bit Integer on FE/FD FormIDs; wrap directly in IntToHex(GetLoadOrderFormID(...), 8).")
         }
         if ($ln -match '#\$[0-9A-Fa-f]+') {
             $failures.Add(("[{0}:{1}] Forbidden hex char literal #$... (use decimal #9/#10/#13 or Chr())." -f $fn, $lnNum))
