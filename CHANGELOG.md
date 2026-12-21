@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [v1.3.2] - 2026-12-20
+
+### Fixed
+- Correct `BSArch v1.1 x64` Starfield `-sf1` codec rule in `starfield-xedit-reference` (`-z:lz4f` is `-sse` `.bsa` only and throws `EInvalidArguments` on `-sf1`; use uncompressed `stored` for `.pex` scripts or `-z:zlib` `BTDX v2` on non-script assets).
+
 ## [v1.3.1] - 2026-12-15
 
 ### Changed

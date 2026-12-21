@@ -14,18 +14,18 @@ Authoritative reference for SF1Edit / xEdit (**v4.1.5t**) capabilities, Starfiel
 
 ## When to Use
 
-- Auditing, building, or validating Starfield `.esm`/`.esp` records, headers, FormIDs, leveled lists, or `.ba2` archives.
-- Writing, debugging, linting, or maintaining xEdit / SF1Edit Pascal scripts (`.pas`) or isolated staging launchers: **always read `references/sf1edit_pascal_cookbook.md` before editing `.pas` code and run `scripts/lint_xedit_pascal.py` before deploy**.
+- Auditing, building, or validating Starfield `.esm` / `.esp` records, headers, FormIDs, leveled lists, or `.ba2` archives.
+- Writing, debugging, linting, or maintaining xEdit / SF1Edit Pascal scripts (`.pas`) or isolated staging launchers — **always read `references/sf1edit_pascal_cookbook.md` before writing or modifying `.pas` code, and validate with `scripts/lint_xedit_pascal.py` before deployment**.
 - Checking whether a Starfield record/subrecord definition, master limit, error check, or scripting API changed through **xEdit 4.1.5t**.
 
 ## Source Hierarchy and Verification
 
 1. **Primary Ground Truth:** Treat live Starfield and mod executables/plugins (`Starfield.exe`, `CreationKit.exe`, `.esm`, `.ba2`, `.pex`) as primary ground truth whenever game or Creation Kit updates outpace xEdit definitions or wiki docs. Verify unfamiliar record trees via `_Export_Record_To_JSON.pas` (`IncludeTypeMeta = True`) or `Core/wbDefinitionsSF1.pas` rather than guessing element display names.
 2. **Curated Reference Notebooks (Before Web Search or `UNVERIFIED`):** If a curated Starfield reference notebook is available (via deferred notebook tools or a Notebook MCP), query it before generic web searches or `UNVERIFIED` tags.
-3. **Upstream Source vs. Releases:** GitHub *Releases* (`TES5Edit/TES5Edit/releases`) stopped prebuilt uploads at `4.1.5f`; `4.1.5g..t` x64 builds ship via `#xedit-builds` on xEdit Discord; Delphi 13 source is on `TES5Edit/TES5Edit` (`dev-4.1.6`).
+3. **Upstream Source vs. Releases Distinction:** GitHub *Releases* (`TES5Edit/TES5Edit/releases`) stopped prebuilt uploads at `4.1.5f`; prebuilt x64 builds (`4.1.5g..t`) ship via `#xedit-builds` on the xEdit Discord, with Delphi 13 source on `TES5Edit/TES5Edit` (`dev-4.1.6`).
 4. **Bundled References & Linter:** Consult `references/sf1edit_pascal_cookbook.md` (verified `.pas` templates, subrecord idioms, VCL `TListView` dialogs, and PowerShell 7 staging), `references/xedit_415t_whatsnew.md`, `references/xedit_415s_whatsnew.md`, `references/xedit_415r_whatsnew.md`, `references/xedit_415q_whatsnew.md`, `scripts/lint_xedit_pascal.py`, and `templates/sf1edit_scripting_discipline.md`.
 5. **Creation Kit Wiki Master-Ceiling Precedence:** Rank live `.exe`/`.esm` inspection and `xEdit 4.1.5t` above the Creation Kit Wiki (`starfield.creationkit.bethesda.net`). Never copy rounded wiki ceilings (`~250` Full, `255` Medium / `65,536` forms, `4,096` Small / `4,096` forms); enforce exact ceilings (`253` total Full slots `0x00`-`0xFC` = `Starfield.esm` + `252` additional Full masters, `254` Medium `0x800..0xFFFF`, `4,095` Small `0x800..0xFFF`).
-6. **Epistemic Tagging:** Mark any record/engine claim unproved by reference notebooks (if available), live plugins, source diffs, or verified changelogs as `UNVERIFIED`.
+6. **Epistemic Tagging:** Mark any record layout or engine claim that cannot be proved from reference notebooks (if available), live plugin data, audited source diffs, or verified changelogs as `UNVERIFIED`.
 
 ## Key Starfield (`SF1`) Record, Definition & Master Rules (Through `v4.1.5t`)
 
@@ -85,7 +85,7 @@ Authoritative reference for SF1Edit / xEdit (**v4.1.5t**) capabilities, Starfiel
 
 ## BSArch v1.1 x64 (`BSArch.exe` & `BSArchPro.exe`, `4.1.5t`)
 
-- **CLI Syntax & Codecs:** Place `-list` **after** the archive path (`BSArch.exe "<archive.ba2>" -list`). Use `-sf1` (General) and `-sf1dds` (DDS); **never use `-z:lz4` on `-sf1`** (writes headerless raw LZ4 in `BTDX v3`, causing `Error reading script header from store`) - use `-z:lz4f` or uncompressed `stored` (omit `-z:`). Supports `+` merge (`later` wins), `-split:N`, `-f:`, `-share:`, `-mt:`.
+- **CLI Syntax & Codecs:** Place `-list` **after** the archive path (`BSArch.exe "<archive.ba2>" -list`). Use `-sf1` / `-sf1dds`. On `-sf1`, **never use `-z:lz4f`** (`-sse` only; `EInvalidArguments`) or **`-z:lz4` with `.pex`** (`BTDX v3` raw LZ4 fails script header reads); omit `-z` (`stored`, required for `.pex`) or pass `-z:zlib` (`BTDX v2`). Supports `+`, `-split:N`, `-f:`, `-share:`, `-mt:`.
 - **Console & Validation Rules:** Full PlayStation `GNMF` (`btPS`) support; **both Xbox (`btXBox`) and PlayStation (`btPS`) force `MaxChunkCount := 1`**; refuses 1D/array/volume textures, malformed archives, and truncated LZ4 frames with zero partial files on error.
 
 ## Starfield Plugin & BA2 Hygiene Standard
