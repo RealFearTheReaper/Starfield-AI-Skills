@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [v1.3.3] - 2026-12-22
+
+### Fixed
+- Scope `-z:lz4f` in `skills/starfield-xedit-reference/references/xedit_415r_whatsnew.md` explicitly as Skyrim `-sse`-only (`never` use `-z:lz4f` on Starfield `-sf1`/`-sf1dds`), matching `SKILL.md` and `CHANGELOG.md`.
+
 ## [v1.3.2] - 2026-12-20
 
 ### Fixed

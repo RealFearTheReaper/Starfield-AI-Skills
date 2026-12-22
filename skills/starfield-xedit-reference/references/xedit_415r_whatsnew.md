@@ -97,7 +97,7 @@
 
 - **`BSArch v1.1 x64` (`BSArch.exe` & `BSArchPro.exe`):**
   - Multi-source archive merging and overwriting via `+` (`BSArch.exe pack "d:\mod\main.ba2"+"d:\mod\update.ba2"+"d:\mod\data" "d:\mod\new.ba2" -sf1 -z:lz4 -split:4`).
-  - Explicit compression codecs (`-z:zlib`, `-z:lz4`, `-z:lz4f`; strings and audio except `.fuz` stay uncompressed), archive size splitting (`-split:N`), wildcard file masks (`-f:filters`), data deduplication (`-share:yes|no`, default `yes`), and multithreading (`-mt:yes|no`, default `yes`).
+  - Explicit compression codecs (`-z:zlib`, `-z:lz4`, and Skyrim `-sse`-only `-z:lz4f` - never use `-z:lz4f` on Starfield `-sf1`/`-sf1dds`; strings and audio except `.fuz` stay uncompressed), archive size splitting (`-split:N`), wildcard file masks (`-f:filters`), data deduplication (`-share:yes|no`, default `yes`), and multithreading (`-mt:yes|no`, default `yes`).
 - **PlayStation `GNMF` & Console Texture Rules:**
   - Full **PlayStation `GNMF` archive** support for reading and packing PS5 archives.
   - Implements Bethesda's mip-area texture chunking and enforces **max texture chunks = `1` on Xbox `.ba2` archives**.
