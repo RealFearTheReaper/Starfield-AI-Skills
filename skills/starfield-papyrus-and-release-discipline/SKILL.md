@@ -1,5 +1,6 @@
 ---
 name: starfield-papyrus-and-release-discipline
+license: MIT
 description: >-
   Enforces Starfield Creation Engine 2 Papyrus (.psc/.pex) API verification,
   console-safe logging, Bethesda game IP commit boundaries, and Nexus/Creations

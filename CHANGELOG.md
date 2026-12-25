@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [v1.3.4] - 2026-12-24
+
+### Added
+- `skills/*`: Added installer-readable SPDX `license: MIT` YAML frontmatter to `starfield-papyrus-and-release-discipline` and `starfield-xedit-reference` matching the repository root `LICENSE` (`arXiv:2612.36540`).
+
 ## [v1.3.3] - 2026-12-22
 
 ### Fixed

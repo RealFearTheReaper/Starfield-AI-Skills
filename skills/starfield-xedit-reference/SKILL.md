@@ -1,5 +1,6 @@
 ---
 name: starfield-xedit-reference
+license: MIT
 description: Ground-truth reference for xEdit / SF1Edit (up to v4.1.5t) and Starfield Creation Engine 2 plugin (.esm/.esp), plugin & BA2 hygiene standard, subrecord, FormID, master-chain, BA2 (BSArch v1.1 x64), and JvInterpreter Pascal Edit Script behavior. Use whenever inspecting, generating, validating, or scripting Starfield plugins, xEdit / SF1Edit Pascal scripts, subrecord layouts, FormID remapping, or compatibility patches.
 ---
 # starfield-xedit-reference
