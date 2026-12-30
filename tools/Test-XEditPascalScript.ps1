@@ -21,6 +21,7 @@
 #>
 [CmdletBinding()]
 param(
+    # lint_ps7: require-nonempty
     [Parameter(Mandatory = $true, Position = 0)]
     [string[]]$LiteralPath,
 
